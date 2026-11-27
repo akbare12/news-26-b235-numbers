@@ -96,7 +96,7 @@ CARDS = [
     dict(num=9, scene="budget", badge="R", region="Europe",
          headline="RUSSIA RECORD MILITARY BUDGET [R]",
          deck="Biggest post-Soviet defence budget approved.",
-         src="10things.news", city="Moscow", lon=37.62, lat=55.76),
+         src="Reuters", city="Moscow", lon=37.62, lat=55.76),
     dict(num=10, scene="flame", badge="C", region="Southeast Asia",
          headline="BANGKOK DEPOT BLAST HURTS 7 [C]",
          deck="Blast injures 7, four critically; fire out in 30 minutes.",
@@ -104,7 +104,7 @@ CARDS = [
     dict(num=11, scene="towers", badge="C", region="Europe",
          headline="COLOGNE SYNAGOGUE PLOT: 2 HELD [C]",
          deck="Two Iraqi suspects held over a planned synagogue attack.",
-         src="WORLD NOW", city="Cologne", lon=6.96, lat=50.94),
+         src="Reuters", city="Cologne", lon=6.96, lat=50.94),
     dict(num=12, scene="plane", badge="C", region="Europe",
          headline="NORSE GROUNDS EVERY FLIGHT [C]",
          deck="All flights suspended; bankruptcy looms without funding.",
@@ -128,9 +128,9 @@ CARDS = [
 ALSO = [
     (16, "Bitcoin funds log record $4.94bn November outflows [CL] \u00b7 25 Nov", "Global", True),
     (17, "Savasleyka: Ukraine says 5 jets hit \u2014 3 MiG-31, 2 Su-34 [CL] \u00b7 25 Nov", "Europe", True),
-    (18, "Merz: \u2018Russia wants more than Ukraine\u2019 [C] \u00b7 25 Nov", "Europe", True),
-    (19, "UKMTO 222-26: blast near tanker 50nm west of Dubai [C] \u00b7 25 Nov", "Middle East", True),
-    (20, "UKMTO 223-26: tanker struck 18nm east of Khasab [C] \u00b7 25 Nov", "Middle East", True),
+    (18, "Merz: \u2018Russia wants more than Ukraine\u2019 [CL] \u00b7 25 Nov", "Europe", True),
+    (19, "UKMTO 222-26: blast near tanker 50nm west of Dubai [CL] \u00b7 25 Nov", "Middle East", True),
+    (20, "UKMTO 223-26: tanker struck 18nm east of Khasab [CL] \u00b7 25 Nov", "Middle East", True),
     (21, "Saudi defences down 2 Houthi missiles over Riyadh [C]", "Middle East", False),
     (22, "Trump demands probe into GDP data [R]", "North America", False),
     (23, "Australia\u2013Fiji treaties enter into force [C]", "Oceania", False),
@@ -143,8 +143,8 @@ ALSO = [
     (30, "Nvidia halts AI-server shipments to 4 nations [R]", "North America", False),
     (31, "Philadelphia parade goes TV-only after street event axed [C]", "North America", False),
     (32, "Gold $3,572, down 0.2% Thursday [C]", "Global", False),
-    (33, "US approves $621.9m F-16 upkeep package for Ukraine [C]", "Europe", False),
-    (34, "Ukraine says laser downed a drone, a combat first [CL]", "Europe", False),
+    (33, "US approves $621.9m F-16 upkeep package for Ukraine [C] \u00b7 25 Nov", "Europe", True),
+    (34, "Ukraine says laser downed a drone, a combat first [CL] \u00b7 25 Nov", "Europe", True),
     (35, "Houthi strike on Jazan refinery kills a worker [R]", "Middle East", False),
     (36, "Zelenskyy warns Russia is readying another mass strike [C]", "Europe", False),
     (37, "EU leaders open summit on the 2028\u201334 budget [C]", "Europe", False),
@@ -923,7 +923,17 @@ BANNED = ["Case 4000", "Starmind", "Eisenkot", "Poundland",
           "Brazil ambassador Argentina", "Canary Islands record",
           "ESA DART crater", "29 Nov", "Gukesh takes", "Gukesh wins",
           "wins Game 3", "takes Game 3", "186 drones", "161 shot",
-          "HEADLINES TRACKED", "DATA POINTS CHECKED"]
+          "HEADLINES TRACKED", "DATA POINTS CHECKED",
+          "10things.news", "WORLD NOW"]
+
+# Card/hero sources must be real outlets only. Composite sources are
+# split on "/" and every part must be in this allow-list (CNN is kept
+# because hero 1 already carries the verified "Reuters / CNN" source).
+ALLOWED_SOURCES = {"Reuters", "AP", "AFP", "BBC", "ONS", "KCNA",
+                   "Civitas Times", "Chess.com", "Fiji MFA", "UKMTO",
+                   "Bloomberg", "FlightGlobal", "Copernicus", "NBC",
+                   "6abc", "USA Today", "CNN"}
+BANNED_SOURCES = ["10things.news", "WORLD NOW"]
 
 
 def is_land_pixel(px):
@@ -965,6 +975,15 @@ def run_asserts(img, total, counts):
             assert not (ox > 0 and oy > 0), "art/text overlap %s" % (_w,)
     # sources on every hero and card
     assert all(h["src"] for h in HEROES) and all(c["src"] for c in CARDS)
+    # source guard (r1): every hero/card source must be a real outlet;
+    # "10things.news" and "WORLD NOW" are banned outright.
+    for h in HEROES + CARDS:
+        for bad in BANNED_SOURCES:
+            assert bad.lower() not in h["src"].lower(), \
+                "banned source in story %d: %s" % (h["num"], h["src"])
+        for part in h["src"].split("/"):
+            assert part.strip() in ALLOWED_SOURCES, \
+                "source not in allow-list (story %d): %s" % (h["num"], part)
     # badges are literal C/R/CL on every story
     for h in HEROES + CARDS:
         assert h["badge"] in ("C", "R", "CL"), h
@@ -988,7 +1007,7 @@ def run_asserts(img, total, counts):
     # ALSO rules: one incident each (no ";"), all 25-Nov items dated,
     # explicit list of every 25-Nov item number, no duplicate items
     dated25 = [n for n, _t, _r, d25 in ALSO if d25]
-    assert dated25 == [16, 17, 18, 19, 20, 27], dated25
+    assert dated25 == [16, 17, 18, 19, 20, 27, 33, 34], dated25
     for n, t, _r, d25 in ALSO:
         assert ";" not in t, "ALSO %d joins two incidents" % n
         if d25:
