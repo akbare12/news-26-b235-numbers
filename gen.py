@@ -115,7 +115,7 @@ CARDS = [
          src="Reuters", city="Baghdad", lon=44.36, lat=33.31),
     dict(num=14, scene="strike", badge="C", region="Middle East",
          headline="COALITION HITS 50 HOUTHI TARGETS [C]",
-         deck="Fifty Houthi targets hit in Sanaa, Hodeidah, Saada.",
+         deck="Coalition says 50 targets hit in Sanaa, Hodeidah, Saada.",
          src="Reuters", city="Sanaa", lon=44.21, lat=15.35),
     dict(num=15, scene="chess", badge="C", region="Europe",
          headline="GUKESH-SINDAROV: 60-MOVE DRAW [C]",
@@ -145,7 +145,7 @@ ALSO = [
     (32, "Gold $3,572, down 0.2% Thursday [C]", "Global", False),
     (33, "US approves $621.9m F-16 upkeep package for Ukraine [C]", "Europe", False),
     (34, "Ukraine says laser downed a drone, a combat first [CL]", "Europe", False),
-    (35, "Houthi strike on Jazan refinery causes minor damage [R]", "Middle East", False),
+    (35, "Houthi strike on Jazan refinery kills a worker [R]", "Middle East", False),
     (36, "Zelenskyy warns Russia is readying another mass strike [C]", "Europe", False),
     (37, "EU leaders open summit on the 2028\u201334 budget [C]", "Europe", False),
 ]
